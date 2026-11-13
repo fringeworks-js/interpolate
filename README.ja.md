@@ -8,8 +8,6 @@
 
 ```bash
 npm install @fringeworks/interpolate
-# または
-pnpm add @fringeworks/interpolate
 ```
 
 ## 使い方
