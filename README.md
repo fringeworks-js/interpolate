@@ -65,7 +65,9 @@ The map functions (those with `Geo` in their names) calculate in Mercator coordi
 
 ### Composition
 
-`chainInterpolators` and `staggerInterpolators` combine interpolators into one. They have no notion of time and only compute values from `t`, so you can jump to any point or link them to scrolling or a slider. They also work outside the DOM (maps, Canvas), where d3-transition does not apply: just advance `t` with `requestAnimationFrame` or similar. Composed interpolators can be composed again. `reverseInterpolator` and `repeatInterpolator` play them backward or repeat them.
+`chainInterpolators` and `staggerInterpolators` combine interpolators into one. They have no notion of time and only compute values from `t`, so you can jump to any point or link them to scrolling or a slider. They also work outside the DOM (maps, Canvas), where d3-transition does not apply: just advance `t` with `requestAnimationFrame` or similar. Composed interpolators can be composed again. `reverseInterpolator` and `repeatInterpolator` play them backward or repeat them. `stepInterpolator` switches values in steps.
+
+To play an interpolator over time, use `playInterpolator` from [`@fringeworks/web-utils`](https://www.npmjs.com/package/@fringeworks/web-utils). To animate changes of a value in React, use `useAnimatedValue` from [`@fringeworks/react-utils`](https://www.npmjs.com/package/@fringeworks/react-utils).
 
 ---
 
@@ -94,6 +96,7 @@ The map functions (those with `Geo` in their names) calculate in Mercator coordi
 | `staggerInterpolators(interpolators, options?)`     | Returns an interpolator that plays interpolators together, each starting a little later                |
 | `reverseInterpolator(interpolator)`                 | Returns an interpolator that plays an interpolator backward                                            |
 | `repeatInterpolator(interpolator, count, options?)` | Returns an interpolator that repeats an interpolator a given number of times                           |
+| `stepInterpolator(interpolator, count, options?)`   | Returns an interpolator that divides `t` into steps, so the value switches in steps                    |
 
 ### `interpolateTyping`
 
@@ -580,6 +583,30 @@ const blink = repeatInterpolator(fade, 2, { direction: 'alternate' }); // there 
 | ------------ | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `direction?` | `RepeatDirection` | The direction of each repetition, the same as CSS `animation-direction`: `'normal'` / `'reverse'` / `'alternate'` / `'alternate-reverse'`. Defaults to `'normal'` |
 
+### `stepInterpolator`
+
+```ts
+stepInterpolator<T>(interpolator: Interpolator<T>, count: number, options?: StepInterpolatorOptions): Interpolator<T>
+```
+
+Returns an interpolator that divides the `t` passed to an interpolator into `count` steps, so the value switches in steps. Use it to make a count-up jump from value to value.
+
+- `t` is divided by the same rules as CSS `steps()`. Because it divides `t`, it works with interpolators of any value, not just numbers
+- `ease` is applied to the divided `t` before it is passed to the interpolator. The steps stay evenly spaced in time, and the size of each jump changes. To space the steps unevenly in time, apply easing to `t` before it is divided (such as the `ease` of `playInterpolator`)
+- A fractional `count` is rounded, and less than 1 or a non-finite number becomes 1 step. With `'jump-none'`, it is at least 2 steps, as in CSS
+- `t` outside 0 to 1 is clamped before it is divided
+
+```ts
+const count = (t: number) => Math.round(t * 100);
+const i = stepInterpolator(count, 5, { ease: (t) => t ** 3 });
+[0, 0.2, 0.4, 0.6, 0.8, 1].map(i); // [0, 1, 6, 22, 51, 100]
+```
+
+| Option      | Type           | Description                                                                                                                               |
+| ----------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `position?` | `StepPosition` | When the steps switch, the same as CSS `steps()`: `'jump-start'` / `'jump-end'` / `'jump-none'` / `'jump-both'`. Defaults to `'jump-end'` |
+| `ease?`     | `Easing`       | An easing function applied to the divided `t`                                                                                             |
+
 ### Types
 
 | Type                                      | Description                                                                                        |
@@ -622,3 +649,5 @@ const blink = repeatInterpolator(fade, 2, { direction: 'alternate' }); // there 
 | `StaggeredValues<I>`                      | The value type of `staggerInterpolators` (a tuple of each interpolator's return type)              |
 | `RepeatDirection`                         | The direction of each repetition                                                                   |
 | `RepeatInterpolatorOptions`               | Options for `repeatInterpolator`                                                                   |
+| `StepPosition`                            | When the steps switch                                                                              |
+| `StepInterpolatorOptions`                 | Options for `stepInterpolator`                                                                     |

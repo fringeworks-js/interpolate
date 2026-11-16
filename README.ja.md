@@ -65,7 +65,9 @@ interpolateGeoPolyline(points, {
 
 ### 合成
 
-`chainInterpolators` と `staggerInterpolators` は、interpolator を組み合わせて1つの interpolator にします。どちらも時間を持たず、`t` から値を求めるだけなので、任意の時点の値を求めたり、スクロールやスライダーに連動させたりできます。d3-transition を使えない DOM 以外の対象（地図や Canvas）でも、`requestAnimationFrame` などで `t` を進めるだけで動かせます。合成した interpolator をさらに合成することもできます。`reverseInterpolator` と `repeatInterpolator` で、逆再生や繰り返しもできます。
+`chainInterpolators` と `staggerInterpolators` は、interpolator を組み合わせて1つの interpolator にします。どちらも時間を持たず、`t` から値を求めるだけなので、任意の時点の値を求めたり、スクロールやスライダーに連動させたりできます。d3-transition を使えない DOM 以外の対象（地図や Canvas）でも、`requestAnimationFrame` などで `t` を進めるだけで動かせます。合成した interpolator をさらに合成することもできます。`reverseInterpolator` と `repeatInterpolator` で、逆再生や繰り返しもできます。`stepInterpolator` で、値を段階的に切り替えることもできます。
+
+時間で再生するには、[`@fringeworks/web-utils`](https://www.npmjs.com/package/@fringeworks/web-utils) の `playInterpolator` が使えます。React で値の変化をアニメーションするには、[`@fringeworks/react-utils`](https://www.npmjs.com/package/@fringeworks/react-utils) の `useAnimatedValue` が使えます。
 
 ---
 
@@ -94,6 +96,7 @@ interpolateGeoPolyline(points, {
 | `staggerInterpolators(interpolators, options?)`     | 複数の interpolator を少しずつずらして同時に再生する interpolator を返す             |
 | `reverseInterpolator(interpolator)`                 | interpolator を逆向きに再生する interpolator を返す                                  |
 | `repeatInterpolator(interpolator, count, options?)` | interpolator を指定した回数だけ繰り返す interpolator を返す                          |
+| `stepInterpolator(interpolator, count, options?)`   | interpolator に渡す `t` を段に区切り、値が段階的に切り替わる interpolator を返す     |
 
 ### `interpolateTyping`
 
@@ -580,6 +583,30 @@ const blink = repeatInterpolator(fade, 2, { direction: 'alternate' }); // 行っ
 | ------------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `direction?` | `RepeatDirection` | 繰り返すときの向き。CSS の `animation-direction` と同じく、`'normal'` / `'reverse'` / `'alternate'` / `'alternate-reverse'`。デフォルトは `'normal'` |
 
+### `stepInterpolator`
+
+```ts
+stepInterpolator<T>(interpolator: Interpolator<T>, count: number, options?: StepInterpolatorOptions): Interpolator<T>
+```
+
+interpolator に渡す `t` を `count` 段に区切り、値が段階的に切り替わる interpolator を返します。カウントアップを飛び飛びに見せたいときなどに使います。
+
+- `t` は CSS の `steps()` と同じ規則で区切ります。`t` を区切るので、数値以外の interpolator にも使えます
+- 区切った後の `t` に `ease` を適用してから、interpolator に渡します。段の時間は等間隔のまま、値の飛び方が変わります。段の時間を不揃いにしたいときは、区切る前の `t` にイージングを適用してください（`playInterpolator` の `ease` など）
+- `count` の小数は四捨五入し、1 未満や有限でない数の場合は 1 段にします。`'jump-none'` の場合は、CSS と同じく 2 段以上にします
+- 範囲外の `t` は 0 〜 1 に収めてから区切ります
+
+```ts
+const count = (t: number) => Math.round(t * 100);
+const i = stepInterpolator(count, 5, { ease: (t) => t ** 3 });
+[0, 0.2, 0.4, 0.6, 0.8, 1].map(i); // [0, 1, 6, 22, 51, 100]
+```
+
+| オプション  | 型             | 説明                                                                                                                                          |
+| ----------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `position?` | `StepPosition` | 段を切り替えるタイミング。CSS の `steps()` と同じく、`'jump-start'` / `'jump-end'` / `'jump-none'` / `'jump-both'`。デフォルトは `'jump-end'` |
+| `ease?`     | `Easing`       | 区切った後の `t` に適用するイージング関数                                                                                                     |
+
 ### 型
 
 | 型                                        | 説明                                                                                              |
@@ -622,3 +649,5 @@ const blink = repeatInterpolator(fade, 2, { direction: 'alternate' }); // 行っ
 | `StaggeredValues<I>`                      | `staggerInterpolators` が返す値の型（各 interpolator の戻り値のタプル）                           |
 | `RepeatDirection`                         | 繰り返すときの向き                                                                                |
 | `RepeatInterpolatorOptions`               | `repeatInterpolator` のオプション                                                                 |
+| `StepPosition`                            | 段を切り替えるタイミング                                                                          |
+| `StepInterpolatorOptions`                 | `stepInterpolator` のオプション                                                                   |

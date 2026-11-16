@@ -19,3 +19,4 @@ export * from './interpolateTyping';
 export * from './repeatInterpolator';
 export * from './reverseInterpolator';
 export * from './staggerInterpolators';
+export * from './stepInterpolator';
