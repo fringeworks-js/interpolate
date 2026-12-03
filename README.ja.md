@@ -156,11 +156,11 @@ i(0.5); // '￥6,600'
 interpolateFormattedNumber(0, 100, { formatter: (value) => `${value}%` })(0.25); // '25%'
 ```
 
-| オプション        | 型                | 説明                                                                                                                                     |
-| ----------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `formatter?`      | `NumberFormatter` | 数値を文字列にする関数、または `Intl.NumberFormat`。デフォルトは `new Intl.NumberFormat()`（実行環境のロケール）                         |
-| `fractionDigits?` | `number`          | 途中の値を丸める小数の桁数。小数は四捨五入し、負の数・有限でない数の場合はデフォルトにする。デフォルトは `a` と `b` の小数の桁数の多い方 |
-| `rounding?`       | `Rounding`        | 丸め方（`'round'` / `'floor'` / `'ceil'`）。カウントダウンで `'ceil'` にすると、0 になる直前まで 1 を表示する。デフォルトは `'round'`    |
+| オプション        | 型                  | 説明                                                                                                                                                         |
+| ----------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `formatter?`      | `Formatter<number>` | 数値を文字列にする関数、または `format` メソッドを持つオブジェクト（`Intl.NumberFormat` など）。デフォルトは `new Intl.NumberFormat()`（実行環境のロケール） |
+| `fractionDigits?` | `number`            | 途中の値を丸める小数の桁数。小数は四捨五入し、負の数・有限でない数の場合はデフォルトにする。デフォルトは `a` と `b` の小数の桁数の多い方                     |
+| `rounding?`       | `Rounding`          | 丸め方（`'round'` / `'floor'` / `'ceil'`）。カウントダウンで `'ceil'` にすると、0 になる直前まで 1 を表示する。デフォルトは `'round'`                        |
 
 ### `interpolateDurationText`
 
@@ -520,7 +520,7 @@ i(0.8); // 'Wo'
 | オプション | 型                  | 説明                                                            |
 | ---------- | ------------------- | --------------------------------------------------------------- |
 | `weights?` | `readonly number[]` | 区間の長さの比。0 の区間は飛ばす。デフォルトは均等              |
-| `ease?`    | `Easing`            | 区間内の `t` に適用するイージング関数。待機の区間には適用しない |
+| `ease?`    | `EasingFunction`    | 区間内の `t` に適用するイージング関数。待機の区間には適用しない |
 
 `weights` が足りない分や、負の数・有限でない数の重みは 1 にし、余った分は無視します。重みの合計が 0 の場合は均等に分けます。interpolator がない場合（空の配列や、全てが待機の区間の場合）は `RangeError` を投げます。
 
@@ -546,7 +546,7 @@ const [a, b, c] = i(0.5); // drawRouteA(1), drawRouteB(0.5), drawRouteC(0)
 | ---------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `stagger?` | `number`                                 | 次の開始までの間隔を、1つ分の長さに対する割合で表す。0 は同時、1 は重ならずに順番になる。デフォルトは `0.5` |
 | `ranges?`  | `readonly (readonly [number, number])[]` | interpolator ごとの範囲 `[start, end]`。指定した場合は `stagger` より優先する                               |
-| `ease?`    | `Easing`                                 | 区間内の `t` に適用するイージング関数                                                                       |
+| `ease?`    | `EasingFunction`                         | 区間内の `t` に適用するイージング関数                                                                       |
 
 全体が 0 〜 1 に収まるように1つ分の長さを決めるので、`stagger` がどんな値でも範囲からはみ出しません。`ranges` が足りない分は `stagger` から求めた区間で補い、余った分は無視します。`stagger` が負の数・有限でない数の場合はデフォルトの値を使います。
 
@@ -602,17 +602,19 @@ const i = stepInterpolator(count, 5, { ease: (t) => t ** 3 });
 [0, 0.2, 0.4, 0.6, 0.8, 1].map(i); // [0, 1, 6, 22, 51, 100]
 ```
 
-| オプション  | 型             | 説明                                                                                                                                          |
-| ----------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `position?` | `StepPosition` | 段を切り替えるタイミング。CSS の `steps()` と同じく、`'jump-start'` / `'jump-end'` / `'jump-none'` / `'jump-both'`。デフォルトは `'jump-end'` |
-| `ease?`     | `Easing`       | 区切った後の `t` に適用するイージング関数                                                                                                     |
+| オプション  | 型               | 説明                                                                                                                                          |
+| ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `position?` | `StepPosition`   | 段を切り替えるタイミング。CSS の `steps()` と同じく、`'jump-start'` / `'jump-end'` / `'jump-none'` / `'jump-both'`。デフォルトは `'jump-end'` |
+| `ease?`     | `EasingFunction` | 区切った後の `t` に適用するイージング関数                                                                                                     |
 
 ### 型
 
 | 型                                        | 説明                                                                                              |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `InterpolateTypingOptions`                | `interpolateTyping` のオプション                                                                  |
-| `NumberFormatter`                         | 数値を文字列にする関数、または `Intl.NumberFormat`                                                |
+| `FormatFunction<VALUE, RESULT>`           | 値を文字列などにする関数（`@fringeworks/types` の型）                                             |
+| `FormatObject<VALUE, RESULT>`             | 値を文字列などにする `format` メソッドを持つオブジェクト（`@fringeworks/types` の型）             |
+| `Formatter<VALUE, RESULT>`                | 値を文字列などにする関数、または `format` メソッドを持つオブジェクト（`@fringeworks/types` の型） |
 | `Rounding`                                | 丸め方。`'round'` / `'floor'` / `'ceil'`                                                          |
 | `InterpolateFormattedNumberOptions`       | `interpolateFormattedNumber` のオプション                                                         |
 | `InterpolateDurationTextOptions`          | `interpolateDurationText` のオプション                                                            |
@@ -641,8 +643,8 @@ const i = stepInterpolator(count, 5, { ease: (t) => t ** 3 });
 | `CameraPointContext<P>`                   | `interpolateGeoCamera` の `createPoint` に渡す情報                                                |
 | `InterpolateGeoCameraOptions<P>`          | `interpolateGeoCamera` のオプション                                                               |
 | `GeoCameraInterpolator<P>`                | `interpolateGeoCamera` が返す関数（`duration` を持つ）                                            |
-| `Interpolator<T>`                         | `t` に応じた値を返す関数 `(t: number) => T`                                                       |
-| `Easing`                                  | イージング関数 `(t: number) => number`                                                            |
+| `Interpolator<VALUE>`                     | `t` に応じた値を返す関数 `(t: number) => VALUE`（`@fringeworks/types` の型）                      |
+| `EasingFunction`                          | イージング関数 `(t: number) => number`（`@fringeworks/types` の型）                               |
 | `ChainInterpolatorsOptions`               | `chainInterpolators` のオプション                                                                 |
 | `ChainedValue<I>`                         | `chainInterpolators` が返す値の型（各 interpolator の戻り値の union）                             |
 | `StaggerInterpolatorsOptions`             | `staggerInterpolators` のオプション                                                               |

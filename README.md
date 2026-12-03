@@ -156,11 +156,11 @@ i(0.5); // '$6,600.00'
 interpolateFormattedNumber(0, 100, { formatter: (value) => `${value}%` })(0.25); // '25%'
 ```
 
-| Option            | Type              | Description                                                                                                                                                                                           |
-| ----------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `formatter?`      | `NumberFormatter` | A function that turns a number into a string, or an `Intl.NumberFormat`. Defaults to `new Intl.NumberFormat()` (the runtime locale)                                                                   |
-| `fractionDigits?` | `number`          | The number of fraction digits for intermediate values. Fractions are rounded; negative or non-finite values fall back to the default. Defaults to the larger number of fraction digits of `a` and `b` |
-| `rounding?`       | `Rounding`        | How to round (`'round'` / `'floor'` / `'ceil'`). With `'ceil'`, a countdown shows 1 until just before it reaches 0. Defaults to `'round'`                                                             |
+| Option            | Type                | Description                                                                                                                                                                                           |
+| ----------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `formatter?`      | `Formatter<number>` | A function that turns a number into a string, or an object with a `format` method (such as `Intl.NumberFormat`). Defaults to `new Intl.NumberFormat()` (the runtime locale)                           |
+| `fractionDigits?` | `number`            | The number of fraction digits for intermediate values. Fractions are rounded; negative or non-finite values fall back to the default. Defaults to the larger number of fraction digits of `a` and `b` |
+| `rounding?`       | `Rounding`          | How to round (`'round'` / `'floor'` / `'ceil'`). With `'ceil'`, a countdown shows 1 until just before it reaches 0. Defaults to `'round'`                                                             |
 
 ### `interpolateDurationText`
 
@@ -520,7 +520,7 @@ i(0.8); // 'Wo'
 | Option     | Type                | Description                                                                  |
 | ---------- | ------------------- | ---------------------------------------------------------------------------- |
 | `weights?` | `readonly number[]` | The ratio of segment lengths. Segments with 0 are skipped. Defaults to equal |
-| `ease?`    | `Easing`            | An easing function applied to `t` within each segment. Not applied to holds  |
+| `ease?`    | `EasingFunction`    | An easing function applied to `t` within each segment. Not applied to holds  |
 
 Missing weights and negative or non-finite weights become 1, and extra weights are ignored. If the weights total 0, it splits evenly. It throws a `RangeError` if there are no interpolators (an empty array, or every segment is a hold).
 
@@ -546,7 +546,7 @@ const [a, b, c] = i(0.5); // drawRouteA(1), drawRouteB(0.5), drawRouteC(0)
 | ---------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `stagger?` | `number`                                 | The gap until the next start, as a ratio of one item's length. 0 plays all at once; 1 plays them in turn without overlap. Defaults to `0.5` |
 | `ranges?`  | `readonly (readonly [number, number])[]` | The range `[start, end]` of each interpolator. Takes precedence over `stagger`                                                              |
-| `ease?`    | `Easing`                                 | An easing function applied to `t` within each range                                                                                         |
+| `ease?`    | `EasingFunction`                         | An easing function applied to `t` within each range                                                                                         |
 
 The length of each item is chosen so that the whole fits in 0 to 1, so any `stagger` stays in range. Missing `ranges` are filled with ranges from `stagger`, and extra ones are ignored. If `stagger` is negative or not finite, the default value is used.
 
@@ -602,52 +602,54 @@ const i = stepInterpolator(count, 5, { ease: (t) => t ** 3 });
 [0, 0.2, 0.4, 0.6, 0.8, 1].map(i); // [0, 1, 6, 22, 51, 100]
 ```
 
-| Option      | Type           | Description                                                                                                                               |
-| ----------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `position?` | `StepPosition` | When the steps switch, the same as CSS `steps()`: `'jump-start'` / `'jump-end'` / `'jump-none'` / `'jump-both'`. Defaults to `'jump-end'` |
-| `ease?`     | `Easing`       | An easing function applied to the divided `t`                                                                                             |
+| Option      | Type             | Description                                                                                                                               |
+| ----------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `position?` | `StepPosition`   | When the steps switch, the same as CSS `steps()`: `'jump-start'` / `'jump-end'` / `'jump-none'` / `'jump-both'`. Defaults to `'jump-end'` |
+| `ease?`     | `EasingFunction` | An easing function applied to the divided `t`                                                                                             |
 
 ### Types
 
-| Type                                      | Description                                                                                        |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `InterpolateTypingOptions`                | Options for `interpolateTyping`                                                                    |
-| `NumberFormatter`                         | A function that turns a number into a string, or an `Intl.NumberFormat`                            |
-| `Rounding`                                | How to round: `'round'` / `'floor'` / `'ceil'`                                                     |
-| `InterpolateFormattedNumberOptions`       | Options for `interpolateFormattedNumber`                                                           |
-| `InterpolateDurationTextOptions`          | Options for `interpolateDurationText`                                                              |
-| `InterpolateScrambleOptions`              | Options for `interpolateScramble`                                                                  |
-| `Coordinates`                             | Coordinates: `[x, y]` on a plane, `[lng, lat]` on a map                                            |
-| `OriginKeyword`                           | An origin keyword, the same as CSS `transform-origin` (`'center'`, `'top'`, `'bottom left'`, etc.) |
-| `ScaleAxis`                               | The axis to scale: `'both'` / `'x'` / `'y'`                                                        |
-| `PolylinePointContext<P>`                 | The information passed to `createPoint` of the polyline functions                                  |
-| `PolygonPointContext<P>`                  | The information passed to `createPoint` of the polygon functions                                   |
-| `InterpolatePolylineOptions<P>`           | Options for `interpolatePolyline`                                                                  |
-| `InterpolateGeoPolylineOptions<P>`        | Options for `interpolateGeoPolyline`                                                               |
-| `InterpolatePositionOnRouteOptions<P>`    | Options for `interpolatePositionOnRoute`                                                           |
-| `RoutePosition<P>`                        | The value of `interpolatePositionOnRoute` (`{ point, angle }`)                                     |
-| `InterpolateGeoPositionOnRouteOptions<P>` | Options for `interpolateGeoPositionOnRoute`                                                        |
-| `GeoRoutePosition<P>`                     | The value of `interpolateGeoPositionOnRoute` (`{ point, heading }`)                                |
-| `InterpolatePolylineMorphOptions<P>`      | Options for `interpolatePolylineMorph`                                                             |
-| `InterpolateGeoPolylineMorphOptions<P>`   | Options for `interpolateGeoPolylineMorph`                                                          |
-| `PolylineMorphPointContext<P>`            | The information passed to `createPoint` of the morph functions                                     |
-| `CreateArcOptions<P>`                     | Options for `createArc`                                                                            |
-| `CreateGeoArcOptions<P>`                  | Options for `createGeoArc`                                                                         |
-| `InterpolatePolygonOptions<P>`            | Options for `interpolatePolygon`                                                                   |
-| `InterpolateGeoPolygonOptions<P>`         | Options for `interpolateGeoPolygon`                                                                |
-| `InterpolateMultiPolygonOptions<P>`       | Options for `interpolateMultiPolygon`                                                              |
-| `InterpolateGeoMultiPolygonOptions<P>`    | Options for `interpolateGeoMultiPolygon`                                                           |
-| `GeoCamera<P>`                            | A map camera (`{ center, zoom, heading?, tilt? }`)                                                 |
-| `CameraPointContext<P>`                   | The information passed to `createPoint` of `interpolateGeoCamera`                                  |
-| `InterpolateGeoCameraOptions<P>`          | Options for `interpolateGeoCamera`                                                                 |
-| `GeoCameraInterpolator<P>`                | The function returned by `interpolateGeoCamera` (has `duration`)                                   |
-| `Interpolator<T>`                         | A function that returns a value for `t`: `(t: number) => T`                                        |
-| `Easing`                                  | An easing function: `(t: number) => number`                                                        |
-| `ChainInterpolatorsOptions`               | Options for `chainInterpolators`                                                                   |
-| `ChainedValue<I>`                         | The value type of `chainInterpolators` (a union of each interpolator's return type)                |
-| `StaggerInterpolatorsOptions`             | Options for `staggerInterpolators`                                                                 |
-| `StaggeredValues<I>`                      | The value type of `staggerInterpolators` (a tuple of each interpolator's return type)              |
-| `RepeatDirection`                         | The direction of each repetition                                                                   |
-| `RepeatInterpolatorOptions`               | Options for `repeatInterpolator`                                                                   |
-| `StepPosition`                            | When the steps switch                                                                              |
-| `StepInterpolatorOptions`                 | Options for `stepInterpolator`                                                                     |
+| Type                                      | Description                                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `InterpolateTypingOptions`                | Options for `interpolateTyping`                                                                                                |
+| `FormatFunction<VALUE, RESULT>`           | A function that turns a value into a string or similar (a type from `@fringeworks/types`)                                      |
+| `FormatObject<VALUE, RESULT>`             | An object with a `format` method that turns a value into a string or similar (a type from `@fringeworks/types`)                |
+| `Formatter<VALUE, RESULT>`                | A function that turns a value into a string or similar, or an object with a `format` method (a type from `@fringeworks/types`) |
+| `Rounding`                                | How to round: `'round'` / `'floor'` / `'ceil'`                                                                                 |
+| `InterpolateFormattedNumberOptions`       | Options for `interpolateFormattedNumber`                                                                                       |
+| `InterpolateDurationTextOptions`          | Options for `interpolateDurationText`                                                                                          |
+| `InterpolateScrambleOptions`              | Options for `interpolateScramble`                                                                                              |
+| `Coordinates`                             | Coordinates: `[x, y]` on a plane, `[lng, lat]` on a map                                                                        |
+| `OriginKeyword`                           | An origin keyword, the same as CSS `transform-origin` (`'center'`, `'top'`, `'bottom left'`, etc.)                             |
+| `ScaleAxis`                               | The axis to scale: `'both'` / `'x'` / `'y'`                                                                                    |
+| `PolylinePointContext<P>`                 | The information passed to `createPoint` of the polyline functions                                                              |
+| `PolygonPointContext<P>`                  | The information passed to `createPoint` of the polygon functions                                                               |
+| `InterpolatePolylineOptions<P>`           | Options for `interpolatePolyline`                                                                                              |
+| `InterpolateGeoPolylineOptions<P>`        | Options for `interpolateGeoPolyline`                                                                                           |
+| `InterpolatePositionOnRouteOptions<P>`    | Options for `interpolatePositionOnRoute`                                                                                       |
+| `RoutePosition<P>`                        | The value of `interpolatePositionOnRoute` (`{ point, angle }`)                                                                 |
+| `InterpolateGeoPositionOnRouteOptions<P>` | Options for `interpolateGeoPositionOnRoute`                                                                                    |
+| `GeoRoutePosition<P>`                     | The value of `interpolateGeoPositionOnRoute` (`{ point, heading }`)                                                            |
+| `InterpolatePolylineMorphOptions<P>`      | Options for `interpolatePolylineMorph`                                                                                         |
+| `InterpolateGeoPolylineMorphOptions<P>`   | Options for `interpolateGeoPolylineMorph`                                                                                      |
+| `PolylineMorphPointContext<P>`            | The information passed to `createPoint` of the morph functions                                                                 |
+| `CreateArcOptions<P>`                     | Options for `createArc`                                                                                                        |
+| `CreateGeoArcOptions<P>`                  | Options for `createGeoArc`                                                                                                     |
+| `InterpolatePolygonOptions<P>`            | Options for `interpolatePolygon`                                                                                               |
+| `InterpolateGeoPolygonOptions<P>`         | Options for `interpolateGeoPolygon`                                                                                            |
+| `InterpolateMultiPolygonOptions<P>`       | Options for `interpolateMultiPolygon`                                                                                          |
+| `InterpolateGeoMultiPolygonOptions<P>`    | Options for `interpolateGeoMultiPolygon`                                                                                       |
+| `GeoCamera<P>`                            | A map camera (`{ center, zoom, heading?, tilt? }`)                                                                             |
+| `CameraPointContext<P>`                   | The information passed to `createPoint` of `interpolateGeoCamera`                                                              |
+| `InterpolateGeoCameraOptions<P>`          | Options for `interpolateGeoCamera`                                                                                             |
+| `GeoCameraInterpolator<P>`                | The function returned by `interpolateGeoCamera` (has `duration`)                                                               |
+| `Interpolator<VALUE>`                     | A function that returns a value for `t`: `(t: number) => VALUE` (a type from `@fringeworks/types`)                             |
+| `EasingFunction`                          | An easing function: `(t: number) => number` (a type from `@fringeworks/types`)                                                 |
+| `ChainInterpolatorsOptions`               | Options for `chainInterpolators`                                                                                               |
+| `ChainedValue<I>`                         | The value type of `chainInterpolators` (a union of each interpolator's return type)                                            |
+| `StaggerInterpolatorsOptions`             | Options for `staggerInterpolators`                                                                                             |
+| `StaggeredValues<I>`                      | The value type of `staggerInterpolators` (a tuple of each interpolator's return type)                                          |
+| `RepeatDirection`                         | The direction of each repetition                                                                                               |
+| `RepeatInterpolatorOptions`               | Options for `repeatInterpolator`                                                                                               |
+| `StepPosition`                            | When the steps switch                                                                                                          |
+| `StepInterpolatorOptions`                 | Options for `stepInterpolator`                                                                                                 |

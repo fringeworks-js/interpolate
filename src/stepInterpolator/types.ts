@@ -1,6 +1,6 @@
-import type { Easing } from '../_internal/_types';
+import type { EasingFunction } from '../_internal/_types';
 
-export type { Easing, Interpolator } from '../_internal/_types';
+export type { EasingFunction, Interpolator } from '../_internal/_types';
 
 /**
  * 段を切り替えるタイミング（CSS の `steps()` の `<step-position>` と同じ）
@@ -25,5 +25,5 @@ export type StepInterpolatorOptions = {
   /**
    * 段に区切った後の `t` に適用するイージング関数。段の時間は等間隔のまま、値の飛び方が変わる
    */
-  ease?: Easing;
+  ease?: EasingFunction;
 };

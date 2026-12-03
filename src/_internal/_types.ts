@@ -124,15 +124,9 @@ export type MultiPolygonOptions<P> = PolygonOptions<P> & {
   originPerPolygon?: boolean;
 };
 
-/**
- * t に応じた値を返す関数
- */
-export type Interpolator<T> = (t: number) => T;
-
-/**
- * イージング関数
- */
-export type Easing = (t: number) => number;
+// t に応じた値を返す関数と、イージング関数の型（@fringeworks/types の型）。
+// 各機能の types.ts から re-export し、利用者が `@fringeworks/types` を入れずに使えるようにする
+export type { EasingFunction, Interpolator } from '@fringeworks/types';
 
 /**
  * 丸め方（`Math` の関数名と同じ）

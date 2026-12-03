@@ -1,6 +1,6 @@
-import type { Easing, Interpolator } from '../_internal/_types';
+import type { EasingFunction, Interpolator } from '../_internal/_types';
 
-export type { Easing, Interpolator } from '../_internal/_types';
+export type { EasingFunction, Interpolator } from '../_internal/_types';
 
 /**
  * `chainInterpolators` のオプション
@@ -13,7 +13,7 @@ export type ChainInterpolatorsOptions = {
   /**
    * 区間ごとに適用するイージング関数
    */
-  ease?: Easing;
+  ease?: EasingFunction;
 };
 
 /**
